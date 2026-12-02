@@ -1,0 +1,6 @@
+test/out/
+test/out2/
+test/*.xlsx
+*.xlsx
+*.xlsm
+*.csv

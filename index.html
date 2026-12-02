@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Management Control Tower</title>
+<link rel="stylesheet" href="pm/app.css">
+</head>
+<body>
+<header class="pm-top">
+  <div class="pm-brand">
+    <b>Project Management Control Tower</b>
+    <span id="pm-file" class="pm-muted">No workbook open</span>
+  </div>
+  <div class="pm-clock" title="Live clock. The reports use the status date held in the workbook.">
+    <b id="pm-now">&nbsp;</b>
+    <span id="pm-zones" class="pm-muted">&nbsp;</span>
+  </div>
+  <div class="pm-actions">
+    <input id="pm-who" class="pm-who" placeholder="Your name" title="Used in the version name and the change log" maxlength="40">
+    <button id="pm-open" class="pm-btn">Open folder</button>
+    <button id="pm-refresh" class="pm-btn" disabled title="Read the workbook again from the folder">Refresh</button>
+    <label class="pm-auto" title="Checks the workbook every 15 seconds and reloads when it changes"><input type="checkbox" id="pm-auto" checked> Auto</label>
+    <button id="pm-save" class="pm-btn pm-primary" disabled>Save</button>
+  </div>
+</header>
+<div class="pm-strip">
+  <nav class="pm-tabs" id="pm-tabs">
+    <button data-tab="reports" class="on">Reports</button>
+    <button data-tab="edit">Edit workbook</button>
+    <button data-tab="versions">Versions</button>
+    <button data-tab="help">Help</button>
+  </nav>
+  <ul class="pm-chips" id="pm-chips"></ul>
+</div>
+<div id="pm-msg" class="pm-msg" hidden></div>
+
+<main>
+  <section id="tab-reports" class="pm-tab on">
+    <div id="pm-welcome" class="pm-welcome">
+      <h1>Open the Control Tower folder</h1>
+      <p>This application runs in your browser. The workbook stays in the project folder. Nothing is uploaded to GitHub or anywhere else.</p>
+      <ol>
+        <li>Sync the <b>Control Tower Dash Website</b> folder from the project Team site to your computer with OneDrive.</li>
+        <li>Press <b>Open folder</b> and choose that folder. Allow editing when the browser asks.</li>
+        <li>The reports load from the workbook. Edit any tab, then press <b>Save</b>. Every save keeps the previous version in the History folder.</li>
+      </ol>
+      <p><button id="pm-open2" class="pm-btn pm-primary">Open folder</button> <button id="pm-openfile" class="pm-btn">Open a single workbook file</button></p>
+      <p class="pm-muted" id="pm-support"></p>
+      <input type="file" id="pm-file-in" accept=".xlsx" hidden>
+      <input type="file" id="pm-html-in" accept=".html,.htm" hidden>
+    </div>
+    <div id="pm-noreport" class="pm-welcome" hidden>
+      <h1>Reports page not found</h1>
+      <p>The workbook is open and can be edited. The reports are drawn by the project monitor page (<b>Kiewit_SR_Project_Monitor.html</b> in the <b>Dashboard</b> folder). It was not found in the folder you opened.</p>
+      <p><button id="pm-pickhtml" class="pm-btn">Choose the monitor page file</button></p>
+    </div>
+    <iframe id="pm-frame" title="Project monitor reports" hidden></iframe>
+  </section>
+
+  <section id="tab-edit" class="pm-tab">
+    <div class="pm-editbar">
+      <div class="pm-sheets" id="pm-sheets"></div>
+      <div class="pm-tools">
+        <input id="pm-find" placeholder="Filter rows" class="pm-find">
+        <label class="pm-auto"><input type="checkbox" id="pm-openonly"> Open items only</label>
+        <button id="pm-addrow" class="pm-btn">Add row</button>
+        <button id="pm-today" class="pm-btn" title="Sets the status date in the Project Plan to today">Status date to today</button>
+        <button id="pm-discard" class="pm-btn" disabled>Discard edits</button>
+      </div>
+    </div>
+    <div class="pm-gridwrap" id="pm-gridwrap"><p class="pm-muted pm-pad">Open a workbook to edit it.</p></div>
+    <p class="pm-muted pm-pad">White cells can be edited. Grey cells are calculated by the workbook formulas and update when you edit. Nothing changes in the folder until you press Save.</p>
+  </section>
+
+  <section id="tab-versions" class="pm-tab">
+    <div class="pm-pad">
+      <h2>Versions</h2>
+      <p class="pm-muted">Every save first copies the workbook as it was into the History folder. The first time a workbook is opened here an ORIGINAL copy is kept. Restore puts a version back as the working workbook, after saving the current one as a version too.</p>
+      <p><button id="pm-snapshot" class="pm-btn" disabled>Keep a version now</button> <button id="pm-download" class="pm-btn" disabled>Download the workbook</button></p>
+      <table class="pm-table" id="pm-versions"><tbody><tr><td class="pm-muted">Open a workbook to see its versions.</td></tr></tbody></table>
+      <h2>Changes saved from this application</h2>
+      <table class="pm-table" id="pm-log"><tbody><tr><td class="pm-muted">No changes yet.</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-help" class="pm-tab">
+    <div class="pm-pad pm-help">
+      <h2>How it works</h2>
+      <ul>
+        <li><b>Reports</b> are the project monitor page from the Dashboard folder, fed with the workbook you opened. Same pages, same rules.</li>
+        <li><b>Edit workbook</b> shows every sheet. Type in a white cell, choose from the list where the workbook has one, pick dates from the calendar. Calculated cells follow at once.</li>
+        <li><b>Save</b> writes the same Excel file back to the folder. Formats, formulas and filters are kept. OneDrive then syncs it to the Team site.</li>
+        <li><b>Refresh</b> reads the workbook again. With Auto on, the page reloads by itself when someone else saves the workbook.</li>
+        <li><b>Versions</b> lists the History folder. Any version can be restored.</li>
+        <li>If the workbook is open in Excel on your computer, close it before you save here.</li>
+        <li>If two people edit at the same time, the second save is applied on top of the first. Only the cells you changed are written.</li>
+      </ul>
+      <h2>Checks</h2>
+      <div id="pm-diag" class="pm-muted">Open a workbook to run the checks.</div>
+    </div>
+  </section>
+</main>
+<div id="pm-editor" class="pm-editor" hidden></div>
+<script src="pm/xlsx.js"></script>
+<script src="pm/calc.js"></script>
+<script src="pm/app.js"></script>
+</body>
+</html>

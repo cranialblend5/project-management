@@ -1,0 +1,8 @@
+<!doctype html><html><head><title>fake monitor</title></head><body><div id="k-asof">data as of X</div><button id="k-refresh">r</button><div id="k-live"></div><nav><button data-page="overview" class="on">Overview</button><button data-page="raid">RAID</button></nav><div id="out"></div>
+<script>
+const LIVE_KEY = 't-live';
+const KX = { fromFile: async f => ({ meta: { file: f.name, size: f.size, live: true } }), saveLive: s => sessionStorage.setItem(LIVE_KEY, JSON.stringify(s)), loadLive: () => JSON.parse(sessionStorage.getItem(LIVE_KEY) || 'null') };
+const SNAP = KX.loadLive();
+function showPage(p) { document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === p)); document.body.dataset.page = p; }
+document.getElementById('out').textContent = SNAP ? 'LIVE ' + SNAP.meta.file + ' ' + SNAP.meta.size : 'EMBEDDED';
+</script></body></html>
