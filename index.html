@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Management Control Tower</title>
-<link rel="stylesheet" href="pm/app.css?v=2">
+<link rel="stylesheet" href="pm/app.css?v=4">
 </head>
 <body>
 <header class="pm-top">
@@ -18,7 +18,9 @@
   </div>
   <div class="pm-actions">
     <input id="pm-who" class="pm-who" placeholder="Your name" title="Used in the version name and the change log" maxlength="40">
-    <button id="pm-open" class="pm-btn">Open folder</button>
+    <button id="pm-sp" class="pm-btn" title="Open the live workbook in SharePoint with your Microsoft sign in">SharePoint</button>
+    <button id="pm-open" class="pm-btn" title="Open a folder synced to this computer">Open folder</button>
+    <button id="pm-editbtn" class="pm-btn pm-primary" hidden title="One person edits at a time. Everyone else views.">Start editing</button>
     <button id="pm-refresh" class="pm-btn" disabled title="Read the workbook again from the folder">Refresh</button>
     <label class="pm-auto" title="Checks the workbook every 15 seconds and reloads when it changes"><input type="checkbox" id="pm-auto" checked> Auto</label>
     <button id="pm-save" class="pm-btn pm-primary" disabled>Save</button>
@@ -38,14 +40,21 @@
 <main>
   <section id="tab-reports" class="pm-tab on">
     <div id="pm-welcome" class="pm-welcome">
-      <h1>Open the Control Tower folder</h1>
-      <p>This application runs in your browser. The workbook stays in the project folder. Nothing is uploaded to GitHub or anywhere else.</p>
-      <ol>
-        <li>Sync the <b>Control Tower Dash Website</b> folder from the project Team site to your computer with OneDrive.</li>
-        <li>Press <b>Open folder</b> and choose that folder. Allow editing when the browser asks.</li>
-        <li>The reports load from the workbook. Edit any tab, then press <b>Save</b>. Every save keeps the previous version in the History folder.</li>
-      </ol>
-      <p><button id="pm-open2" class="pm-btn pm-primary">Open folder</button> <button id="pm-openfile" class="pm-btn">Open a single workbook file</button></p>
+      <h1>Project workbook, live</h1>
+      <p>This application runs in your browser. The workbook stays in SharePoint. Nothing is uploaded to GitHub or anywhere else.</p>
+      <div class="pm-ways">
+        <div class="pm-way">
+          <h2>Live from SharePoint</h2>
+          <p>Sign in with your Microsoft account. The reports read the workbook straight from the SharePoint folder and follow every save within 15 seconds. One person edits at a time. Everyone else with access to the folder views. Every save is a version in SharePoint.</p>
+          <p><button id="pm-sp2" class="pm-btn pm-primary">Open from SharePoint</button> <button id="pm-sp-setup" class="pm-btn">Set up</button></p>
+          <p class="pm-muted" id="pm-sp-state"></p>
+        </div>
+        <div class="pm-way">
+          <h2>From a synced folder</h2>
+          <p>Sync the <b>Control Tower Dash Website</b> folder to your computer with OneDrive, press <b>Open folder</b> and choose it. Saves go to the folder and OneDrive carries them to SharePoint. Every save keeps the previous version in the History folder.</p>
+          <p><button id="pm-open2" class="pm-btn">Open folder</button> <button id="pm-openfile" class="pm-btn">Open a single workbook file</button></p>
+        </div>
+      </div>
       <p class="pm-muted" id="pm-support"></p>
       <input type="file" id="pm-file-in" accept=".xlsx" hidden>
       <input type="file" id="pm-html-in" accept=".html,.htm" hidden>
@@ -76,7 +85,7 @@
   <section id="tab-versions" class="pm-tab">
     <div class="pm-pad">
       <h2>Versions</h2>
-      <p class="pm-muted">Every save first copies the workbook as it was into the History folder. The first time a workbook is opened here an ORIGINAL copy is kept. Restore puts a version back as the working workbook, after saving the current one as a version too.</p>
+      <p class="pm-muted" id="pm-vernote">Every save first copies the workbook as it was into the History folder. The first time a workbook is opened here an ORIGINAL copy is kept. Restore puts a version back as the working workbook, after saving the current one as a version too.</p>
       <p><button id="pm-snapshot" class="pm-btn" disabled>Keep a version now</button> <button id="pm-download" class="pm-btn" disabled>Download the workbook</button></p>
       <table class="pm-table" id="pm-versions"><tbody><tr><td class="pm-muted">Open a workbook to see its versions.</td></tr></tbody></table>
       <h2>Changes saved from this application</h2>
@@ -96,14 +105,34 @@
         <li>If the workbook is open in Excel on your computer, close it before you save here.</li>
         <li>If two people edit at the same time, the second save is applied on top of the first. Only the cells you changed are written.</li>
       </ul>
+      <h2>Live from SharePoint</h2>
+      <ul>
+        <li>The page signs you in with Microsoft and then talks to SharePoint directly from your browser. You see only what your SharePoint permission allows. People with read access can view. People with edit access can edit.</li>
+        <li><b>Start editing</b> takes the edit lock, which is a SharePoint check out. While you hold it nobody else can change the workbook, here or in Excel. <b>Save</b> writes a new version that everyone sees. <b>Finish editing</b> gives the lock back. The lock is also given back after 10 minutes without changes.</li>
+        <li>If the workbook is open in Excel for someone, SharePoint does not give the lock. Ask them to close it.</li>
+        <li><b>One time set up.</b> The directory administrator registers this page as a single page application in Microsoft Entra, with the redirect address of this page ending in <b>auth.html</b> and the delegated permissions Files.ReadWrite.All and User.Read. Enter the application ID, the directory ID and the folder address under Set up, then use <b>Copy team link</b> to share the ready link.</li>
+      </ul>
+      <p><button id="pm-sp-out" class="pm-btn">Disconnect SharePoint on this browser</button></p>
       <h2>Checks</h2>
       <div id="pm-diag" class="pm-muted">Open a workbook to run the checks.</div>
     </div>
   </section>
 </main>
 <div id="pm-editor" class="pm-editor" hidden></div>
-<script src="pm/xlsx.js?v=2"></script>
-<script src="pm/calc.js?v=2"></script>
-<script src="pm/app.js?v=2"></script>
+<div id="pm-spdlg" class="pm-dlg" hidden>
+  <div class="pm-dlgbox">
+    <h2>Connect to SharePoint</h2>
+    <p class="pm-muted">These three values are kept in this browser only. They are not stored on GitHub.</p>
+    <label>Application (client) ID<input id="pm-sp-client" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>
+    <label>Directory (tenant) ID<input id="pm-sp-tenant" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></label>
+    <label>Address of the SharePoint folder that holds the workbook<input id="pm-sp-link" placeholder="https://…/Shared Documents/…/Control Tower Dash Website" autocomplete="off"></label>
+    <p id="pm-sp-err" class="pm-dlgerr"></p>
+    <p><button id="pm-sp-save" class="pm-btn pm-primary">Save and sign in</button> <button id="pm-sp-copy" class="pm-btn">Copy team link</button> <button id="pm-sp-cancel" class="pm-btn">Close</button></p>
+  </div>
+</div>
+<script src="pm/xlsx.js?v=4"></script>
+<script src="pm/calc.js?v=4"></script>
+<script src="pm/sp.js?v=4"></script>
+<script src="pm/app.js?v=4"></script>
 </body>
 </html>
