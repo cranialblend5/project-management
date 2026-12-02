@@ -246,10 +246,10 @@
       for (const c of Array.from(row.children)) {
         const oldRef = c.getAttribute('r'), ref = oldRef.replace(/\d+$/, nr); c.setAttribute('r', ref);
         const f = c.getElementsByTagNameNS(NS, 'f')[0];
-        if (f) {
-          const text = shiftFormula(this.formula(sh, oldRef) || '', 1, 0);
-          for (const a of ['t', 'si', 'ref']) f.removeAttribute(a); f.textContent = text;
-        } else { c.removeAttribute('t'); for (const k of Array.from(c.children)) c.removeChild(k); }
+        const orig = f ? this.formula(sh, oldRef) || '' : '', text = f ? shiftFormula(orig, 1, 0) : '';
+        // a formula that does not refer to its own row (a fixed link, say) belongs to the row above and is not copied
+        if (f && text !== orig) { for (const a of ['t', 'si', 'ref']) f.removeAttribute(a); f.textContent = text; }
+        else { c.removeAttribute('t'); for (const k of Array.from(c.children)) c.removeChild(k); }
       }
       const after = Array.from(sh.data.children).find(x => +x.getAttribute('r') > nr);
       sh.data.insertBefore(row, after || null); sh.rows.set(nr, row);
